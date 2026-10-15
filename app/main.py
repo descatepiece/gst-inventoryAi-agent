@@ -287,3 +287,10 @@ def get_gst_documents():
 from app.expansion import router as expansion_router
 app.include_router(expansion_router)
 
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port)
+
+
