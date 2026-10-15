@@ -143,7 +143,34 @@ Open `http://localhost:5173` in your browser!
 
 ---
 
-## 6. Running Tests & Evaluation
+## 6. Deployment Guide (Vercel & Production)
+
+This project has a decoupled architecture:
+1. **Frontend (React + Vite)**: Deployed to **Vercel**.
+2. **Backend (FastAPI + LangGraph + PyTorch/RAG)**: Deployed to a container service like **Render**, **Railway**, **Fly.io**, or **Koyeb** using the included [`Dockerfile`](file:///c:/gst-inventoryAi-agent/Dockerfile). (Note: Python ML packages such as PyTorch, Sentence-Transformers, and FAISS exceed Vercel's 250MB serverless bundle limits, so the backend runs best as a container).
+
+### Deploying the Frontend to Vercel:
+
+1. Push your repository to GitHub.
+2. Log into [Vercel](https://vercel.com) and click **"Add New Project"** -> **"Import Git Repository"**.
+3. Configure the project:
+   - **Framework Preset**: `Vite` (automatically detected via [`vercel.json`](file:///c:/gst-inventoryAi-agent/vercel.json))
+   - **Root Directory**: `./` (or `frontend`)
+   - **Build Command**: `cd frontend && npm install && npm run build` (automatic with root `vercel.json`)
+   - **Output Directory**: `frontend/dist`
+4. Add the **Environment Variable**:
+   - `VITE_API_URL`: Your deployed backend URL (e.g., `https://gst-inventory-api.onrender.com`)
+5. Click **Deploy**.
+
+### Backend CORS Configuration:
+In your backend environment (Render/Railway/.env), set:
+```env
+ALLOWED_ORIGINS=https://your-app-name.vercel.app,http://localhost:5173
+```
+
+---
+
+## 7. Running Tests & Evaluation
 
 Run unit and security tests:
 ```bash
@@ -158,7 +185,7 @@ This generates an evaluation report at [`eval/report.md`](file:///c:/gst-invento
 
 ---
 
-## 7. Sample Queries & Outputs
+## 8. Sample Queries & Outputs
 
 ### 1. Stock Lookups (with fuzzy typo handling)
 > **User**: *how many units of wireles mous are left?*  
@@ -197,6 +224,6 @@ This generates an evaluation report at [`eval/report.md`](file:///c:/gst-invento
 
 ---
 
-## 8. Disclaimer
+## 9. Disclaimer
 
 *This application is built for informational and operational assistance. Answers relating to GST laws do not constitute legal or certified financial advice. For complex tax assessments, always consult a qualified Chartered Accountant (CA).*

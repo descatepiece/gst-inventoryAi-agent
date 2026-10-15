@@ -1,0 +1,9 @@
+.venv
+__pycache__
+app/
+data/
+scripts/
+tests/
+eval/
+*.pdf
+*.docx

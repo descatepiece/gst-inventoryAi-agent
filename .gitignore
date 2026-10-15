@@ -34,6 +34,7 @@ frontend/dist/
 frontend/dist-ssr/
 frontend/.env
 frontend/.env.*
+!frontend/.env.example
 frontend/*.local
 npm-debug.log*
 yarn-debug.log*
