@@ -51,8 +51,8 @@ async def lifespan(app: FastAPI):
         logger.info("Database is empty. Seeding initial inventory...")
         try:
             from scripts.seed_inventory import seed_database
-            seed_database()
-        except Exception as e:
+            seed_database(db)
+        except BaseException as e:
             logger.error(f"Error seeding database: {e}")
 
     # Note: Knowledge base is loaded lazily on first query to prevent Render 512MB OOM at startup

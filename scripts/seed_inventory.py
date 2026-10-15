@@ -30,9 +30,6 @@ load_dotenv()
 MONGODB_URI = os.getenv("MONGODB_URI")
 DB_NAME = os.getenv("DB_NAME", "gst_inventory")
 
-if not MONGODB_URI:
-    raise SystemExit("MONGODB_URI missing. Add it to your .env file.")
-
 random.seed(42)  # same data every run, so evaluation answers stay stable
 
 # (base product, category, hsn_code (sample), gst_rate (sample), min_price, max_price)
@@ -158,10 +155,16 @@ def build_items(target=150):
     return items
 
 
-def main():
-    client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=8000)
-    client.admin.command("ping")  # fails fast if URI/network is wrong
-    db = client[DB_NAME]
+def seed_database(target_db=None):
+    if target_db is not None:
+        db = target_db
+    elif MONGODB_URI:
+        client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=8000)
+        client.admin.command("ping")
+        db = client[DB_NAME]
+    else:
+        from app.db import get_db
+        db = get_db()
 
     # Fresh start every run
     db.items.drop()
@@ -172,19 +175,24 @@ def main():
     db.suppliers.insert_many(SUPPLIERS)
 
     # Indexes
-    db.items.create_index([("sku", ASCENDING)], unique=True)
-    db.items.create_index([("category", ASCENDING)])
-    db.items.create_index([("quantity", ASCENDING)])
-    db.items.create_index([("name", TEXT), ("aliases", TEXT)])
+    try:
+        db.items.create_index([("sku", ASCENDING)], unique=True)
+        db.items.create_index([("category", ASCENDING)])
+        db.items.create_index([("quantity", ASCENDING)])
+        db.items.create_index([("name", TEXT), ("aliases", TEXT)])
+    except Exception:
+        pass
 
     low = db.items.count_documents({"$expr": {"$lte": ["$quantity", "$reorder_level"]}})
     print(f"Inserted {db.items.count_documents({})} items and "
-          f"{db.suppliers.count_documents({})} suppliers into '{DB_NAME}'.")
+          f"{db.suppliers.count_documents({})} suppliers into '{getattr(db, 'name', DB_NAME)}'.")
     print(f"Items at or below reorder level: {low}")
-    print("Sample:", db.items.find_one({}, {"_id": 0, "sku": 1, "name": 1, "quantity": 1, "gst_rate": 1}))
 
 
-seed_database = main
+def main():
+    if not MONGODB_URI:
+        raise SystemExit("MONGODB_URI missing. Add it to your .env file.")
+    seed_database()
 
 
 if __name__ == "__main__":
