@@ -32,12 +32,12 @@ from pathlib import Path
 import faiss
 import numpy as np
 from rank_bm25 import BM25Okapi
-from sentence_transformers import CrossEncoder, SentenceTransformer
 
 ROOT = Path(__file__).resolve().parents[2]
 INDEX_DIR = ROOT / "data" / "index"
 
 RERANK_MODEL = os.getenv("RERANK_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2")
+ENABLE_RERANKER = os.getenv("ENABLE_RERANKER", "false").lower() in ("true", "1")
 
 # Reranker score cut-off. Irrelevant chunks usually score clearly negative,
 # relevant ones around/above 0. This is a STARTING POINT: tune it with your
@@ -57,16 +57,33 @@ def _tokenize(text: str) -> list[str]:
 def _load():
     if not (INDEX_DIR / "faiss.index").exists():
         raise FileNotFoundError("FAISS index not found. Run: python scripts/ingest_gst.py")
+    
+    # Restrict PyTorch threads to 1 to reduce memory footprint on Render 512MB tier
+    try:
+        import torch
+        torch.set_num_threads(1)
+        if hasattr(torch, "set_num_interop_threads"):
+            torch.set_num_interop_threads(1)
+    except Exception:
+        pass
+
     index = faiss.read_index(str(INDEX_DIR / "faiss.index"))
     docstore = json.loads((INDEX_DIR / "docstore.json").read_text(encoding="utf-8"))
     meta = json.loads((INDEX_DIR / "meta.json").read_text(encoding="utf-8"))
+
+    from sentence_transformers import SentenceTransformer
     model = SentenceTransformer(meta["embedding_model"])  # same model as ingestion
     bm25 = BM25Okapi([_tokenize(c["text"]) for c in docstore])
-    try:
-        reranker = CrossEncoder(RERANK_MODEL)
-    except Exception as e:  # no internet / model missing -> fall back to cosine gating
-        print(f"[warn] reranker unavailable ({e}); using embedding scores only.", file=sys.stderr)
-        reranker = None
+
+    reranker = None
+    if ENABLE_RERANKER and RERANK_MODEL:
+        try:
+            from sentence_transformers import CrossEncoder
+            reranker = CrossEncoder(RERANK_MODEL)
+        except Exception as e:
+            print(f"[warn] reranker unavailable ({e}); using embedding scores only.", file=sys.stderr)
+            reranker = None
+
     return index, docstore, model, bm25, reranker
 
 

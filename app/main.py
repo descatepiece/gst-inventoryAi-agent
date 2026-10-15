@@ -55,8 +55,8 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logger.error(f"Error seeding database: {e}")
 
-    load_knowledge_base()
-    logger.info("Knowledge base and database initialized successfully.")
+    # Note: Knowledge base is loaded lazily on first query to prevent Render 512MB OOM at startup
+    logger.info("Database and server initialized successfully.")
     yield
     # Shutdown
     logger.info("Shutting down assistant service.")
