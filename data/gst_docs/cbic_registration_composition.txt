@@ -1,0 +1,30 @@
+=== DOCUMENT: GST Registration Thresholds & Composition Scheme ===
+Document ID: cbic_registration_composition
+Source: https://www.cbic.gov.in/resources/htdocs-cbec/gst/registration-faq.pdf
+Publisher: Central Board of Indirect Taxes and Customs (CBIC)
+Accessed: 2026-10-01
+
+SECTION: GST Registration Thresholds
+Under Section 22 of the CGST Act:
+1. Suppliers of Goods: The threshold turnover limit for mandatory registration is ₹40 Lakhs aggregate turnover in a financial year for normal category states. For special category states (Manipur, Mizoram, Nagaland, Tripura), the threshold limit is ₹10 Lakhs. For other hill/North-Eastern states (e.g., Uttarakhand, Meghalaya, Sikkim, Arunachal Pradesh, Puducherry, Telangana), the threshold is ₹20 Lakhs.
+2. Suppliers of Services: The threshold limit is ₹20 Lakhs aggregate turnover in a financial year (₹10 Lakhs in special category states).
+3. Compulsory Registration (Section 24): Registration is mandatory regardless of turnover for:
+   - Persons making any inter-State taxable supply of goods.
+   - Casual taxable persons.
+   - Persons liable to pay tax under Reverse Charge Mechanism (RCM).
+   - Non-resident taxable persons.
+   - E-commerce operators and persons who supply goods through e-commerce operators who are required to collect tax at source (TCS).
+
+SECTION: Composition Levy Scheme (Section 10)
+The Composition Scheme is a simple and hassle-free scheme for small taxpayers to pay GST at a flat nominal rate on turnover without maintaining detailed accounts:
+- Eligibility: Small taxpayers with aggregate annual turnover up to ₹1.5 Crore in the preceding financial year (₹75 Lakhs for special category states).
+- Tax Rates under Composition Scheme:
+  1. Manufacturers: 1% of turnover (0.5% CGST + 0.5% SGST).
+  2. Traders of goods: 1% of turnover of taxable goods (0.5% CGST + 0.5% SGST).
+  3. Restaurants (not serving alcohol): 5% of turnover (2.5% CGST + 2.5% SGST).
+  4. Service providers / Mixed suppliers (under Section 10(2A)): 6% of turnover (3% CGST + 3% SGST) for turnover up to ₹50 Lakhs.
+- Restrictions:
+  - Cannot collect GST from customers (cannot issue a Tax Invoice; must issue a 'Bill of Supply').
+  - Cannot claim Input Tax Credit (ITC).
+  - Cannot engage in inter-State outward supplies of goods.
+  - Cannot supply goods through e-commerce operators.

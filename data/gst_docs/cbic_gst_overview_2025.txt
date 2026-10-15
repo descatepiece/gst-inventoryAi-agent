@@ -1,0 +1,21 @@
+=== DOCUMENT: CBIC GST Overview, Slabs & Rates Guidelines ===
+Document ID: cbic_gst_overview_2025
+Source: https://www.cbic.gov.in/resources/htdocs-cbec/gst/gst-overview.pdf
+Publisher: Central Board of Indirect Taxes and Customs (CBIC)
+Accessed: 2026-10-01
+
+SECTION: GST Rate Structure and Slabs
+India's Goods and Services Tax (GST) has a 4-tier rate structure with standard slabs of 5%, 12%, 18%, and 28%. In addition, essential items like unbranded grains, fresh milk, fruits, and salt attract 0% GST (nil rated). A special nominal rate of 0.25% applies to rough precious and semi-precious stones, and 3% applies to gold, silver, and jewelry. Luxury and demerit goods (like pan masala, tobacco, luxury cars, aerated beverages) attract 28% GST plus an additional GST Compensation Cess.
+
+SECTION: Intra-State vs Inter-State Supply (CGST, SGST, IGST)
+Under the GST regime, tax is collected under three categories based on the place of supply and location of the supplier:
+1. Intra-State Supply: When the supplier and the place of supply are located within the same State or Union Territory, the transaction is subject to Central GST (CGST) and State GST (SGST) in equal halves. For example, on an 18% GST item, 9% is CGST and 9% is SGST.
+2. Inter-State Supply: When the supplier and the place of supply are in different States, different Union Territories, or in case of import/export, Integrated GST (IGST) is levied at the full rate (18% in the example). IGST is collected by the Central Government and apportioned to the consuming state.
+3. Union Territory GST (UTGST): Levied instead of SGST in Union Territories without a legislature (e.g., Andaman & Nicobar, Lakshadweep, Ladakh).
+
+SECTION: HSN Code (Harmonized System of Nomenclature)
+HSN is an 8-digit international coding system developed by the World Customs Organization (WCO) to classify goods systematically.
+- Businesses with turnover up to ₹5 Crores in the preceding financial year must report a minimum 4-digit HSN code on B2B tax invoices.
+- Businesses with turnover exceeding ₹5 Crores must report a minimum 6-digit HSN code on all B2B and B2C tax invoices.
+- For chemical and specific regulated goods, full 8-digit HSN codes are mandatory regardless of turnover.
+Services are classified using 6-digit SAC (Services Accounting Code).

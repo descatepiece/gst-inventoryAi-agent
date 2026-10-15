@@ -1,0 +1,23 @@
+=== DOCUMENT: Input Tax Credit (ITC) Rules and Blocked Credits ===
+Document ID: cbic_itc_rules_sec16_17
+Source: https://www.cbic.gov.in/resources/htdocs-cbec/gst/itc-rules.pdf
+Publisher: Central Board of Indirect Taxes and Customs (CBIC)
+Accessed: 2026-10-01
+
+SECTION: Conditions for Claiming Input Tax Credit (Section 16)
+Every registered taxable person is entitled to claim Input Tax Credit (ITC) paid on inputs, capital goods, and input services used in the course or furtherance of business, subject to four fundamental conditions under Section 16(2) of the CGST Act:
+1. Possession of a valid Tax Invoice or Debit Note issued by a registered supplier.
+2. Actual receipt of the goods or services (or deemed receipt in 'bill-to ship-to' scenarios).
+3. The tax charged in respect of such supply has been actually paid to the Government by the supplier in cash or through utilization of admissible ITC, and details are reflected in Form GSTR-2B.
+4. The buyer has furnished the valid return under Section 39 (Form GSTR-3B).
+Payment condition: The recipient must pay the supplier the value of the supply along with tax within 180 days from the invoice date. If unpaid within 180 days, an amount equal to the ITC availed along with interest must be reversed.
+
+SECTION: Blocked Input Tax Credit (Section 17(5))
+Under Section 17(5) of the CGST Act, ITC cannot be availed on specific purchases and expenses even if used for business purposes:
+1. Motor vehicles for transportation of persons having approved seating capacity of up to 13 persons (including driver), unless used for passenger transportation business, driving training, or further supply.
+2. Food and beverages, outdoor catering, beauty treatment, health services, and cosmetic surgery, except when used as an inward supply to provide an outward taxable supply of the same category.
+3. Membership of a club, health, and fitness centre.
+4. Goods lost, stolen, destroyed, written off, or disposed of by way of gift or free samples.
+5. Goods or services used for personal consumption.
+6. Works contract services for construction of an immovable property (other than plant and machinery).
+7. Taxes paid under Section 10 (Composition Levy).

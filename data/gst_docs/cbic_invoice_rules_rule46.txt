@@ -1,0 +1,30 @@
+=== DOCUMENT: GST Tax Invoice, Credit Notes & E-Way Bill Rules ===
+Document ID: cbic_invoice_rules_rule46
+Source: https://www.gst.gov.in/help/invoice-rules
+Publisher: GST Portal / CBIC
+Accessed: 2026-10-01
+
+SECTION: Mandatory Requirements of a Tax Invoice (Rule 46)
+A valid tax invoice issued by a registered taxpayer under Rule 46 of the CGST Rules must contain the following mandatory particulars:
+1. Name, address, and GSTIN of the supplier.
+2. Consecutive serial number not exceeding 16 characters, unique for a financial year, containing only letters, numbers, and special characters hyphen (-) and slash (/).
+3. Date of invoice issuance.
+4. Name, address, and GSTIN or UIN of the recipient (if registered).
+5. If the recipient is unregistered and invoice value is ₹50,000 or more: recipient's name, address, delivery address, and State name and code.
+6. HSN code of goods or Accounting Code for services (SAC).
+7. Description of goods or services.
+8. Quantity of goods and unit of measurement (UOM).
+9. Total value of supply of goods or services.
+10. Taxable value of supply taking into account discount or abatement, if any.
+11. Rate of tax (Central tax, State tax, Integrated tax, Union territory tax, Cess).
+12. Amount of tax charged in respect of taxable goods or services (breakdown of CGST, SGST, IGST).
+13. Place of supply along with the name of State, in the case of a supply in the course of inter-State trade or commerce.
+14. Address of delivery where the same is different from the place of supply.
+15. Whether the tax is payable on reverse charge basis (RCM).
+16. Signature or digital signature of the supplier or authorized representative.
+
+SECTION: E-Way Bill Generation Rules (Rule 138)
+An electronic way bill (E-Way Bill) is mandatory for the movement of goods in a vehicle/conveyance where the consignment value exceeds ₹50,000 (in a single invoice or aggregate in a conveyance).
+- Consignment value includes the taxable value plus applicable GST (CGST, SGST, IGST, cess), excluding exempt goods.
+- Both inter-state and intra-state movement of goods require an E-Way Bill when value exceeds the statutory threshold.
+- Validity of E-Way Bill is 1 day for every 200 km (or part thereof) for regular cargo, and 1 day for every 20 km for Over Dimensional Cargo (ODC).
