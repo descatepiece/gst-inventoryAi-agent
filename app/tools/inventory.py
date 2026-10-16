@@ -68,13 +68,9 @@ PROJECTION = {
 
 
 # --------------------------------------------------------------------------- helpers
-@lru_cache(maxsize=1)
 def _db():
-    uri = os.getenv("MONGODB_URI")
-    if not uri:
-        raise RuntimeError("MONGODB_URI is missing in .env")
-    client = MongoClient(uri, serverSelectionTimeoutMS=8000)
-    return client[os.getenv("DB_NAME", "gst_inventory_db")]
+    from app.db import get_db
+    return get_db()
 
 
 def _clean(text, max_len: int = 80) -> str:
