@@ -2,19 +2,19 @@
 services:
   - type: web
     name: gst-inventory-ai-backend
-    env: docker
+    runtime: docker
     repo: https://github.com/descatepiece/gst-inventoryAi-agent.git
     dockerfilePath: ./Dockerfile
     dockerContext: ./
     healthCheckPath: /health
     envVars:
       - key: PORT
-        value: 8000
+        value: "8000"
       - key: PYTHONDONTWRITEBYTECODE
-        value: 1
+        value: "1"
       - key: PYTHONUNBUFFERED
-        value: 1
+        value: "1"
       - key: ENABLE_RERANKER
-        value: false
+        value: "false"
       - key: ALLOWED_ORIGINS
         value: https://gst-inventory-ai-agent.vercel.app
