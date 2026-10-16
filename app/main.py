@@ -103,6 +103,17 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
+@app.get("/", tags=["System"])
+def root():
+    """Root endpoint for status check and API info."""
+    return {
+        "status": "ok",
+        "service": settings.APP_NAME,
+        "health": "/health",
+        "docs": "/docs"
+    }
+
+
 @app.get("/health", response_model=HealthResponse, tags=["System"])
 def health_check():
     """Liveness & readiness probe checking DB connectivity and RAG status."""
