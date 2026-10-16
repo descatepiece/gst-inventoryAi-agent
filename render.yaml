@@ -1,7 +1,4 @@
 # Render deployment configuration for GST & Inventory AI Assistant
-# Backend FastAPI service deployed as a Docker web service
-# See: https://render.com/docs/yaml-services
-
 services:
   - type: web
     name: gst-inventory-ai-backend
@@ -9,9 +6,7 @@ services:
     repo: https://github.com/descatepiece/gst-inventoryAi-agent.git
     dockerfilePath: ./Dockerfile
     dockerContext: ./
-    # Render sets PORT automatically; Dockerfile already uses ${PORT:-8000}
     healthCheckPath: /health
-    # Required environment variables (add secrets in Render dashboard, not here)
     envVars:
       - key: PORT
         value: 8000
@@ -21,3 +16,5 @@ services:
         value: 1
       - key: ENABLE_RERANKER
         value: false
+      - key: ALLOWED_ORIGINS
+        value: https://gst-inventory-ai-agent.vercel.app
