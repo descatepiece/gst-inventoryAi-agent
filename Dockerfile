@@ -28,9 +28,6 @@ COPY app/ ./app/
 COPY scripts/ ./scripts/
 COPY data/ ./data/
 
-# Pre-ingest GST knowledge base during build
-RUN python scripts/ingest_gst.py
-
 # Create non-root user for security (Security Guide 4.10)
 RUN useradd -u 1001 -m appuser && \
     chown -R appuser:appuser /app
