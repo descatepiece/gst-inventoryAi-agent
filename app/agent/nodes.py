@@ -365,11 +365,34 @@ def answer_node(state: AgentState) -> Dict[str, Any]:
                 )
             }
 
-        # Format grounded answer from top chunks
-        top = chunks[0]
+        llm = get_llm()
+        if llm:
+            try:
+                context_str = "\n\n".join(
+                    f"Document: {c.get('doc_title', 'GST Document')} (Section: {c.get('section', 'General')})\n"
+                    f"Excerpt: {c.get('full_text') or c.get('excerpt') or c.get('text', '')}"
+                    for c in chunks[:3]
+                )
+                prompt = (
+                    f"{ANSWER_SYSTEM_PROMPT}\n\n"
+                    f"User Query: {user_query}\n\n"
+                    f"Retrieved GST Context:\n{context_str}\n\n"
+                    f"Provide a clear, accurate response based strictly on the retrieved GST context above. Include citations and the standard disclaimer."
+                )
+                resp = llm.invoke(prompt)
+                ans = resp.content if hasattr(resp, "content") else str(resp)
+                if ans and ans.strip():
+                    return {"final_answer": ans.strip()}
+            except Exception as e:
+                logger.warning(f"LLM answer generation failed ({e}), falling back to direct context formatting.")
+
+        # Safe fallback formatting from top chunks
         explanations = []
         for c in chunks[:2]:
-            explanations.append(f"According to **{c['doc_title']}** (*{c['section']}*):\n{c['full_text']}")
+            text_val = c.get("full_text") or c.get("excerpt") or c.get("text", "")
+            title = c.get("doc_title", "Official GST Document")
+            sec = c.get("section", "General")
+            explanations.append(f"According to **{title}** (*{sec}*):\n{text_val}")
 
         ans = (
             f"{explanations[0]}\n\n"

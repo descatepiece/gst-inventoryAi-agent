@@ -112,6 +112,7 @@ def search_gst_knowledge(query: str, top_k: int = 4) -> list[dict]:
             "section": c.get("section", f"Page {c.get('page', 1)}"),
             "page": c.get("page", 1),
             "excerpt": c.get("text", "")[:300],
+            "full_text": c.get("text", ""),
             "url": c.get("source_url", "")
         })
     return output
