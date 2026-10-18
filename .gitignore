@@ -40,10 +40,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Vector store cache & regenerated embedding indexes
-data/index/
+# Vector store cache (keep backup ignored, but track production index for deployment)
 data/index_backup/
-*.index
 
 # Temporary test files & logs
 *.log

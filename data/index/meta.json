@@ -1,0 +1,5 @@
+{
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "num_chunks": 1983,
+  "built_at": "2026-10-15T13:49:53.414604+00:00"
+}
