@@ -128,8 +128,19 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
     if "inventory_db" not in tools_used:
         tools_used.append("inventory_db")
 
+    # All categories present in the database (must match DB values exactly)
+    ALL_CATEGORIES = [
+        "electronics", "grocery", "hardware", "stationery", "clothing",
+        "health", "personal care", "home & kitchen"
+    ]
+
     # 1. Low stock inquiry (FR-8)
-    if ("low" in q_lower and "stock" in q_lower) or any(k in q_lower for k in ["below reorder", "reorder level", "running out", "need to reorder"]):
+    low_stock_triggers = [
+        "below reorder", "reorder level", "running out", "need to reorder",
+        "reorder stock", "reorder stocking", "stocking", "low stock",
+        "items below reorder", "need restock", "restock"
+    ]
+    if ("low" in q_lower and "stock" in q_lower) or any(k in q_lower for k in low_stock_triggers):
         low_items = list_low_stock(limit=25)
         return {
             "inventory_results": low_items,
@@ -143,7 +154,7 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
         "total worth", "inventory worth", "total value", "summary"
     ]):
         category_match = None
-        for cat in ["electronics", "apparel", "groceries", "hardware", "stationery", "personal care", "footwear", "automotive"]:
+        for cat in ALL_CATEGORIES:
             if cat in q_lower:
                 category_match = cat
                 break
@@ -154,9 +165,9 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
             "needs_clarification": False
         }
 
-    # 3. Category search (FR-10)
-    for cat in ["electronics", "apparel", "groceries", "hardware", "stationery", "footwear", "automotive"]:
-        if f"{cat} category" in q_lower or f"category {cat}" in q_lower or f"items in {cat}" in q_lower or f"items in the {cat}" in q_lower:
+    # 3. Category search (FR-10) - match category name anywhere in query
+    for cat in ALL_CATEGORIES:
+        if cat in q_lower:
             items = list_by_category(cat, limit=20)
             return {
                 "inventory_results": items,
@@ -172,7 +183,8 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
         "is there any", "check stock of", "check stock for", "what is the gst on",
         "what is the quantity of", "check quantity of", "stock level for", "stock of",
         "are", "is", "the", "a", "an", "my", "your", "for", "of", "with", "do",
-        "have", "has", "any", "some", "can", "tell", "me", "about", "show", "give"
+        "have", "has", "any", "some", "can", "tell", "me", "about", "show", "give",
+        "stocks", "stock"
     ]:
         cleaned_item_query = re.sub(stop_word, "", cleaned_item_query, flags=re.IGNORECASE)
 
