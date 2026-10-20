@@ -158,7 +158,7 @@ def search_gst(query: str, k: int = 4, min_score: float = DEFAULT_MIN_SCORE, deb
             (float(np.dot(index.reconstruct(i), q[0])) - 0.05 * docstore[i].get("score_penalty", 0.0), i)
             for i in candidates
         ]
-        threshold = 0.55
+        threshold = min_score
 
     scored.sort(reverse=True)
     debug_list = [(round(s, 3), docstore[i]["chunk_id"]) for s, i in scored[:10]] if debug else []
