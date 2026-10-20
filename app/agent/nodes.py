@@ -170,7 +170,9 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
         "how many units of", "how many", "units of", "what is the price of",
         "price of", "cost of", "do we have", "in stock", "left in stock", "left",
         "is there any", "check stock of", "check stock for", "what is the gst on",
-        "what is the quantity of", "check quantity of", "stock level for", "stock of"
+        "what is the quantity of", "check quantity of", "stock level for", "stock of",
+        "are", "is", "the", "a", "an", "my", "your", "for", "of", "with", "do",
+        "have", "has", "any", "some", "can", "tell", "me", "about", "show", "give"
     ]:
         cleaned_item_query = re.sub(stop_word, "", cleaned_item_query, flags=re.IGNORECASE)
 
