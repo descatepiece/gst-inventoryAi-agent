@@ -141,39 +141,51 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
         "items below reorder", "need restock", "restock"
     ]
     if ("low" in q_lower and "stock" in q_lower) or any(k in q_lower for k in low_stock_triggers):
-        low_items = list_low_stock(limit=25)
-        return {
-            "inventory_results": low_items,
-            "tools_used": tools_used,
-            "needs_clarification": False
-        }
+        try:
+            low_items = list_low_stock(limit=25)
+            if low_items:
+                return {
+                    "inventory_results": low_items,
+                    "tools_used": tools_used,
+                    "needs_clarification": False
+                }
+        except Exception as e:
+            logger.warning(f"list_low_stock failed: {e}")
 
     # 2. Total stock value or aggregate summary (FR-9)
     if any(k in q_lower for k in [
         "total stock value", "inventory value", "worth of stock", "worth of our stock",
         "total worth", "inventory worth", "total value", "summary"
     ]):
-        category_match = None
-        for cat in ALL_CATEGORIES:
-            if cat in q_lower:
-                category_match = cat
-                break
-        summary = stock_value_summary(category=category_match)
-        return {
-            "inventory_results": [summary],
-            "tools_used": tools_used,
-            "needs_clarification": False
-        }
+        try:
+            category_match = None
+            for cat in ALL_CATEGORIES:
+                if cat in q_lower:
+                    category_match = cat
+                    break
+            summary = stock_value_summary(category=category_match)
+            if summary:
+                return {
+                    "inventory_results": [summary],
+                    "tools_used": tools_used,
+                    "needs_clarification": False
+                }
+        except Exception as e:
+            logger.warning(f"stock_value_summary failed: {e}")
 
     # 3. Category search (FR-10) - match category name anywhere in query
     for cat in ALL_CATEGORIES:
         if cat in q_lower:
-            items = list_by_category(cat, limit=20)
-            return {
-                "inventory_results": items,
-                "tools_used": tools_used,
-                "needs_clarification": False
-            }
+            try:
+                items = list_by_category(cat, limit=20)
+                if items:
+                    return {
+                        "inventory_results": items,
+                        "tools_used": tools_used,
+                        "needs_clarification": False
+                    }
+            except Exception as e:
+                logger.warning(f"list_by_category({cat}) failed: {e}")
 
     # 4. Item search by name or SKU (FR-6, FR-11)
     cleaned_item_query = query
@@ -189,13 +201,46 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
         cleaned_item_query = re.sub(stop_word, "", cleaned_item_query, flags=re.IGNORECASE)
 
     cleaned_item_query = cleaned_item_query.strip(" ?.,!\"'")
-    search_res = find_item(cleaned_item_query or query)
+    search_query = cleaned_item_query or query
+
+    try:
+        search_res = find_item(search_query)
+        items = search_res.get("items", []) if isinstance(search_res, dict) else []
+        if items:
+            return {
+                "inventory_results": items,
+                "tools_used": tools_used,
+                "needs_clarification": search_res.get("needs_clarification", False),
+                "clarification_prompt": search_res.get("clarification_prompt")
+            }
+    except Exception as e:
+        logger.warning(f"find_item({search_query}) failed: {e}")
+
+    # 5. Final fallback: broad substring search across all items
+    try:
+        db = _db()
+        all_docs = list(db.items.find({}, PROJECTION).limit(50))
+        q_words = [w for w in search_query.lower().split() if len(w) > 2]
+        matched = []
+        for doc in all_docs:
+            name = doc.get("name", "").lower()
+            sku = doc.get("sku", "").lower()
+            if any(w in name or w in sku for w in q_words):
+                matched.append(doc)
+        if matched:
+            return {
+                "inventory_results": matched[:5],
+                "tools_used": tools_used,
+                "needs_clarification": False
+            }
+    except Exception as e:
+        logger.warning(f"Fallback search failed: {e}")
 
     return {
-        "inventory_results": search_res.get("items", []),
+        "inventory_results": [],
         "tools_used": tools_used,
-        "needs_clarification": search_res.get("needs_clarification", False),
-        "clarification_prompt": search_res.get("clarification_prompt")
+        "needs_clarification": False,
+        "clarification_prompt": None
     }
 
 
