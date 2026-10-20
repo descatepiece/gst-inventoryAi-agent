@@ -113,22 +113,43 @@ def run_agent(session_id: str, message: str, message_history: List[Dict[str, str
         final_state = app_graph.invoke(initial_state)
     except Exception as e:
         logger.error(f"LangGraph execution exception: {e}. Executing sequential fallback pipeline.", exc_info=True)
-        # Sequential node fallback
-        state = initial_state
-        state.update(router_node(state))
+        # Sequential node fallback with per-node error handling
+        state = dict(initial_state)
+        try:
+            state.update(router_node(state))
+        except Exception as e:
+            logger.error(f"router_node failed: {e}")
+            state["route"] = "out_of_scope"
+            state["final_answer"] = "I encountered an error processing your request. Please try again."
+
         route = state.get("route", "out_of_scope")
 
-        if route == "inventory":
-            state.update(inventory_node(state))
-        elif route == "gst":
-            state.update(gst_node(state))
-        elif route == "combined":
-            state.update(inventory_node(state))
-            state.update(gst_node(state))
-            state.update(calculator_node(state))
+        try:
+            if route == "inventory":
+                state.update(inventory_node(state))
+            elif route == "gst":
+                state.update(gst_node(state))
+            elif route == "combined":
+                state.update(inventory_node(state))
+                state.update(gst_node(state))
+                state.update(calculator_node(state))
+        except Exception as e:
+            logger.error(f"Node execution failed for route={route}: {e}")
+            if "final_answer" not in state or not state.get("final_answer"):
+                state["final_answer"] = "I encountered an error while retrieving information. Please try again."
 
-        state.update(answer_node(state))
-        state.update(guard_node(state))
+        try:
+            state.update(answer_node(state))
+        except Exception as e:
+            logger.error(f"answer_node failed: {e}")
+            if not state.get("final_answer"):
+                state["final_answer"] = "I could not formulate an answer for this query."
+
+        try:
+            state.update(guard_node(state))
+        except Exception as e:
+            logger.error(f"guard_node failed: {e}")
+
         final_state = state
 
     latency_ms = int((time.time() - start_time) * 1000)

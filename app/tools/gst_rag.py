@@ -23,6 +23,7 @@ Exposes:
     gst_rules_search                -> LangChain tool for the LangGraph agent
 """
 import json
+import logging
 import os
 import re
 import sys
@@ -32,6 +33,8 @@ from pathlib import Path
 import faiss
 import numpy as np
 from rank_bm25 import BM25Okapi
+
+logger = logging.getLogger("gst_assistant.rag")
 
 ROOT = Path(__file__).resolve().parents[2]
 INDEX_DIR = ROOT / "data" / "index"
@@ -119,7 +122,11 @@ def search_gst_knowledge(query: str, top_k: int = 4) -> list[dict]:
 
 
 def search_gst(query: str, k: int = 4, min_score: float = DEFAULT_MIN_SCORE, debug: bool = False) -> dict:
-    index, docstore, model, bm25, reranker = _load()
+    try:
+        index, docstore, model, bm25, reranker = _load()
+    except Exception as e:
+        logger.warning(f"Knowledge base not available ({e}). Returning empty results.")
+        return {"found": False, "chunks": [], "debug": []}
     pool = min(POOL, len(docstore))
 
     # 1. dense

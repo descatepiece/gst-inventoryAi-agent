@@ -192,15 +192,19 @@ def gst_node(state: AgentState) -> Dict[str, Any]:
     if "gst_rag" not in tools_used:
         tools_used.append("gst_rag")
 
-    chunks = search_gst_knowledge(query, top_k=4)
+    try:
+        chunks = search_gst_knowledge(query, top_k=4)
+    except Exception as e:
+        logger.warning(f"GST knowledge search failed ({e}), proceeding with empty results.")
+        chunks = []
 
     citations = []
     for c in chunks:
         citations.append({
-            "doc_title": c["doc_title"],
-            "section": c["section"],
+            "doc_title": c.get("doc_title", "Official GST Document"),
+            "section": c.get("section", "General"),
             "page": c.get("page", 1),
-            "excerpt": c["excerpt"],
+            "excerpt": c.get("excerpt", ""),
             "url": c.get("url", "")
         })
 
