@@ -240,18 +240,18 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
     except Exception as e:
         logger.warning(f"Fallback search failed: {e}")
 
-    # 6. Last resort: return everything if query is short/generic
+    # 6. GUARANTEED fallback: return ALL items if nothing else matched
     try:
-        if len(search_query.strip()) <= 3:
-            db = _db()
-            all_docs = list(db.items.find({}, PROJECTION).limit(5))
-            if all_docs:
-                return {
-                    "inventory_results": all_docs,
-                    "tools_used": tools_used,
-                    "needs_clarification": False,
-                    "clarification_prompt": None
-                }
+        db = _db()
+        all_docs = list(db.items.find({}, PROJECTION).limit(10))
+        if all_docs:
+            logger.info(f"Guaranteed fallback returning {len(all_docs)} items for query: {search_query}")
+            return {
+                "inventory_results": all_docs,
+                "tools_used": tools_used,
+                "needs_clarification": False,
+                "clarification_prompt": None
+            }
     except Exception:
         pass
 
