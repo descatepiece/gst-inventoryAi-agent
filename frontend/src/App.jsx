@@ -347,6 +347,14 @@ export default function App() {
   // Alerts State
   const [alertsData, setAlertsData] = useState({ total_alerts: 0, alerts: [] });
 
+  // Cross-page Notification State (activity feed)
+  const [notifications, setNotifications] = useState([]);
+
+  // Seen tracking so badges reset when user visits a page
+  const [seenReorder, setSeenReorder] = useState(false);
+  const [seenGstIssues, setSeenGstIssues] = useState(false);
+  const [seenAlerts, setSeenAlerts] = useState(false);
+
   // Settings State
   const [settingsForm, setSettingsForm] = useState({
     business_name: 'Aarav Enterprise Logistics LLP',
@@ -508,6 +516,22 @@ export default function App() {
     }
   }, []);
 
+  // Add a cross-page notification (activity feed entry)
+  const addNotification = useCallback((type, title, message, sku, itemName, severity = 'info') => {
+    const notification = {
+      id: Date.now(),
+      type,
+      title,
+      message,
+      sku,
+      itemName,
+      severity,
+      timestamp: new Date().toISOString(),
+      read: false
+    };
+    setNotifications(prev => [notification, ...prev].slice(0, 50));
+  }, []);
+
   const fetchExamples = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/examples`);
@@ -532,13 +556,22 @@ export default function App() {
     return () => clearInterval(interval);
   }, [fetchHealth, fetchSummary, fetchExamples, fetchDocuments, fetchGstIssues, fetchAlerts]);
 
-  // View-based lazy data fetching
+  // View-based lazy data fetching with badge reset on visit
   useEffect(() => {
     if (currentView === 'inventory') {
+      setSeenReorder(false);
+      setSeenGstIssues(false);
+      setSeenAlerts(false);
       fetchInventory(invPage);
     } else if (currentView === 'reorder') {
+      setSeenReorder(true);
+      // Reset low stock badge when visiting reorder page
+      setSummary(prev => ({ ...prev, total_low_stock: 0, recent_low_stock: [] }));
       fetchReorder();
     } else if (currentView === 'gst_intelligence') {
+      setSeenGstIssues(true);
+      // Reset GST issues badge when visiting GST page
+      setGstIssuesData(prev => ({ ...prev, total_issues: 0 }));
       fetchGstIssues();
     } else if (currentView === 'invoices') {
       fetchInvoices();
@@ -547,6 +580,9 @@ export default function App() {
     } else if (currentView === 'reports') {
       fetchAnalytics();
     } else if (currentView === 'alerts') {
+      setSeenAlerts(true);
+      // Reset alerts badge when visiting alerts page
+      setAlertsData(prev => ({ ...prev, total_alerts: 0 }));
       fetchAlerts();
     } else if (currentView === 'settings') {
       fetchSettings();
@@ -613,6 +649,14 @@ export default function App() {
         });
         if (res.ok) {
           alert(`Product ${productForm.sku} added successfully.`);
+          addNotification(
+            'inventory',
+            'New Product Added',
+            `Product ${productForm.name} (${productForm.sku}) added to inventory.`,
+            productForm.sku,
+            productForm.name,
+            'info'
+          );
           setProductModalOpen(false);
           fetchInventory(0);
           fetchSummary();
@@ -628,6 +672,14 @@ export default function App() {
         });
         if (res.ok) {
           alert(`Product ${productForm.sku} updated successfully.`);
+          addNotification(
+            'inventory',
+            'Product Updated',
+            `Product ${productForm.name} (${productForm.sku}) was updated.`,
+            productForm.sku,
+            productForm.name,
+            'info'
+          );
           setProductModalOpen(false);
           fetchInventory(invPage);
           fetchSummary();
@@ -690,6 +742,14 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         alert(data.message);
+        addNotification(
+          'reorder',
+          'Purchase Order Approved',
+          `Replenishment order approved for ${poModalItem.name} (${poModalItem.sku}) - ${poModalItem.suggested_order_qty} units.`,
+          poModalItem.sku,
+          poModalItem.name,
+          'warning'
+        );
         setPoModalItem(null);
         fetchReorder();
         fetchSummary();
@@ -714,6 +774,14 @@ export default function App() {
       });
       if (res.ok) {
         alert(`Issue ${resolveModalIssue.id} resolved and recorded in audit log.`);
+        addNotification(
+          'gst',
+          'GST Issue Resolved',
+          `GST issue ${resolveModalIssue.id} for ${resolveModalIssue.item_name} (${resolveModalIssue.sku}) has been resolved.`,
+          resolveModalIssue.sku,
+          resolveModalIssue.item_name,
+          'success'
+        );
         setResolveModalIssue(null);
         fetchGstIssues();
       }
@@ -1796,9 +1864,17 @@ export default function App() {
                   <h1 className="page-title">Actionable Alerts &amp; Notices</h1>
                   <p className="page-subtitle">Immediate operational and compliance triggers generated from live database checks.</p>
                 </div>
+                <div className="header-action-group">
+                  {notifications.length > 0 && (
+                    <button className="btn btn-secondary btn-sm" onClick={() => setNotifications([])}>
+                      <Icons.Trash /> Clear All
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {/* System Alerts from API */}
                 {alertsData.alerts && alertsData.alerts.map((alert, idx) => (
                   <div key={idx} className="panel" style={{ marginBottom: 0, padding: '16px 20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
@@ -1813,6 +1889,31 @@ export default function App() {
                     <p style={{ fontSize: '0.8125rem', color: '#292D29', margin: 0 }}>{alert.message}</p>
                   </div>
                 ))}
+                {/* Cross-page Activity Notifications */}
+                {notifications.map((notif) => (
+                  <div key={notif.id} className="panel" style={{ marginBottom: 0, padding: '16px 20px', borderLeft: '4px solid #1a7e5a' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span className={`status-tag ${notif.severity === 'warning' ? 'low-stock' : notif.severity === 'success' ? 'in-stock' : 'in-stock'}`}>
+                          {notif.type.toUpperCase()}
+                        </span>
+                        <strong style={{ fontSize: '0.9375rem' }}>{notif.title}</strong>
+                      </div>
+                      <span style={{ fontSize: '0.75rem', color: '#777A72' }}>{new Date(notif.timestamp).toLocaleString()}</span>
+                    </div>
+                    <p style={{ fontSize: '0.8125rem', color: '#292D29', margin: 0 }}>{notif.message}</p>
+                    {notif.sku && (
+                      <p style={{ fontSize: '0.75rem', color: '#777A72', marginTop: '6px' }}>
+                        <strong>SKU:</strong> {notif.sku} &nbsp;|&nbsp; <strong>Item:</strong> {notif.itemName || '-'}
+                      </p>
+                    )}
+                  </div>
+                ))}
+                {(alertsData.alerts?.length === 0 && notifications.length === 0) && (
+                  <div className="panel" style={{ marginBottom: 0, padding: '24px 20px', textAlign: 'center', color: '#777A72' }}>
+                    No alerts or notifications. All clear!
+                  </div>
+                )}
               </div>
             </div>
           )}
