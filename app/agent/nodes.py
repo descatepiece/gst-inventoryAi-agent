@@ -196,7 +196,7 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
         "what is the quantity of", "check quantity of", "stock level for", "stock of",
         "are", "is", "the", "a", "an", "my", "your", "for", "of", "with", "do",
         "have", "has", "any", "some", "can", "tell", "me", "about", "show", "give",
-        "stocks", "stock"
+        "stocks"
     ]:
         cleaned_item_query = re.sub(stop_word, "", cleaned_item_query, flags=re.IGNORECASE)
 
@@ -220,12 +220,16 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
     try:
         db = _db()
         all_docs = list(db.items.find({}, PROJECTION).limit(50))
-        q_words = [w for w in search_query.lower().split() if len(w) > 2]
+        q_words = [w for w in search_query.lower().split() if len(w) >= 2]
         matched = []
         for doc in all_docs:
             name = doc.get("name", "").lower()
             sku = doc.get("sku", "").lower()
-            if any(w in name or w in sku for w in q_words):
+            # Match if ALL significant words appear in name or SKU
+            if q_words and all(w in name or w in sku for w in q_words):
+                matched.append(doc)
+            # Or match if any single word is long and specific enough
+            elif len(q_words) == 1 and q_words[0] in name:
                 matched.append(doc)
         if matched:
             return {
@@ -235,6 +239,21 @@ def inventory_node(state: AgentState) -> Dict[str, Any]:
             }
     except Exception as e:
         logger.warning(f"Fallback search failed: {e}")
+
+    # 6. Last resort: return everything if query is short/generic
+    try:
+        if len(search_query.strip()) <= 3:
+            db = _db()
+            all_docs = list(db.items.find({}, PROJECTION).limit(5))
+            if all_docs:
+                return {
+                    "inventory_results": all_docs,
+                    "tools_used": tools_used,
+                    "needs_clarification": False,
+                    "clarification_prompt": None
+                }
+    except Exception:
+        pass
 
     return {
         "inventory_results": [],
